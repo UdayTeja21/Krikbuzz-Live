@@ -70,6 +70,20 @@ export function Header() {
               )}
             </NavLink>
           ))}
+          {user?.role === 'admin' && (
+            <NavLink
+              to="/admin"
+              className={({ isActive }) =>
+                `px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${
+                  isActive
+                    ? 'bg-[var(--brand-green)] text-white'
+                    : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]'
+                }`
+              }
+            >
+              Admin
+            </NavLink>
+          )}
         </nav>
 
         {/* Right Controls */}

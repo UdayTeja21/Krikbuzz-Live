@@ -64,3 +64,19 @@ async def test_fan_cannot_access_admin_endpoint_but_admin_can(client: AsyncClien
     )
     assert allowed.status_code == 200
     assert allowed.json()["status"] == "simulated"
+
+    # Admin match status control
+    fan_status = await client.post(
+        "/api/matches/demo/status",
+        json={"action": "complete"},
+        headers={"Authorization": f"Bearer {fan_token}"},
+    )
+    assert fan_status.status_code == 403
+
+    admin_status = await client.post(
+        "/api/matches/demo/status",
+        json={"action": "reset"},
+        headers={"Authorization": f"Bearer {admin_token}"},
+    )
+    assert admin_status.status_code == 200
+    assert admin_status.json()["status"] == "live"

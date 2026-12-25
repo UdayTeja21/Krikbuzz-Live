@@ -17,4 +17,19 @@ export const matchService = {
     ),
 
   getTrendingStories: () => apiFetch<TrendingStoryItem[]>('/api/matches/trending'),
+
+  simulateBall: (matchId: string) =>
+    apiFetch<{ status: string; match_id: string; seq: number; over: number; ball: number; runs: number; is_wicket: boolean }>(
+      `/api/matches/${encodeURIComponent(matchId)}/simulate`,
+      { method: 'POST' }
+    ),
+
+  updateMatchStatus: (matchId: string, action: 'start' | 'complete' | 'reset') =>
+    apiFetch<{ status: string; match_id: string; action: string }>(
+      `/api/matches/${encodeURIComponent(matchId)}/status`,
+      {
+        method: 'POST',
+        body: JSON.stringify({ action }),
+      }
+    ),
 };
