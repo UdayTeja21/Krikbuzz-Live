@@ -1,0 +1,72 @@
+@import "tailwindcss";
+
+:root {
+  --bg-primary: #F7F6F2;
+  --bg-secondary: #FFFFFF;
+  --bg-elevated: #FFFFFF;
+  --bg-subtle: #EFECE4;
+  --text-primary: #181A1F;
+  --text-secondary: #5A616E;
+  --brand-green: #14532D;
+  --brand-green-hover: #166534;
+  --brand-accent: #CA8A04;
+  --brand-lime: #84CC16;
+  --live-red: #DC2626;
+  --border-neutral: #E2E4E9;
+  --shadow-card: 0 1px 3px rgba(16, 24, 40, 0.06), 0 1px 2px rgba(16, 24, 40, 0.04);
+  --shadow-float: 0 10px 28px -6px rgba(16, 24, 40, 0.12), 0 4px 10px -4px rgba(16, 24, 40, 0.06);
+}
+
+.dark {
+  --bg-primary: #111317;
+  --bg-secondary: #181C22;
+  --bg-elevated: #1E242B;
+  --bg-subtle: #232A33;
+  --text-primary: #F3F4F6;
+  --text-secondary: #9CA3AF;
+  --brand-green: #166534;
+  --brand-green-hover: #15803D;
+  --brand-accent: #EAB308;
+  --brand-lime: #84CC16;
+  --live-red: #EF4444;
+  --border-neutral: #2B323D;
+  --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.35);
+  --shadow-float: 0 12px 30px -6px rgba(0, 0, 0, 0.5);
+}
+
+body {
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.font-editorial {
+  font-family: 'Fraunces', Georgia, serif;
+}
+
+.font-score {
+  font-family: 'JetBrains Mono', 'Inter', monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.surface-card {
+  background-color: var(--bg-secondary);
+  border: 1px solid var(--border-neutral);
+  box-shadow: var(--shadow-card);
+}
+
+.surface-float {
+  background-color: var(--bg-elevated);
+  border: 1px solid var(--border-neutral);
+  box-shadow: var(--shadow-float);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
