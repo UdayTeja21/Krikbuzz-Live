@@ -80,7 +80,34 @@ flowchart LR
 
 ---
 
-## 5. Security Architecture
+## 5. Data Model
+
+Core persistent entities in PostgreSQL / SQLite (see [`docs/database-schema.md`](docs/database-schema.md) for full column/index definitions):
+
+| Table | Purpose | Key Fields & Constraints |
+|---|---|---|
+| `users` | Fan & admin accounts | `id`, `email` (unique), `password_hash`, `role` (`fan` \| `admin`), `avatar_color` |
+| `matches` | Fixtures & match state | `id` (`demo`, etc.), `status` (`live` \| `upcoming` \| `completed`), `current_innings`, `overs_limit`, `target_runs`, `playing_xi_json` |
+| `innings` | Innings totals & summary | `match_id` (FK), `innings_number`, `total_runs`, `wickets`, `legal_balls`, `extras`, `ai_summary_json` |
+| `balls` | Sequenced delivery log | `match_id` (FK), `innings_id` (FK), `seq` (monotonic per match), `over_number`, `ball_number`, `batter`, `bowler`, `total_runs`, `is_wicket`, `is_legal`, `commentary` |
+| `predictions` | Over-by-over fan picks | `user_id` (FK), `match_id`, `innings`, `over_number`, `bucket` (`0-5` \| `6-10` \| `11+`), `status`, `points_awarded` (unique `(user_id, match_id, innings, over_number)`) |
+| `chat_messages` | Moderated fan chat | `user_id` (FK), `match_id`, `message`, `moderation_status`, `created_at` |
+| `push_subscriptions` | Web Push endpoints | `endpoint` (unique), `p256dh`, `auth`, `user_id` (nullable FK) |
+| `notifications` | User alert history | `user_id` (FK), `match_id`, `type`, `title`, `body`, `read` |
+
+---
+
+## 6. Design Trade-offs & Scaling
+
+- **Commit-Before-Publish vs. Raw Latency**: Persisting each ball to the DB before publishing to WebSockets adds a few milliseconds per delivery, but guarantees that any reconnecting client querying `/ws?since=<seq>` or `/api/matches/:id/balls?since=<seq>` will never miss a ball or read stale state.
+- **Non-Blocking Fallback Commentary + Async Gemini Enrichment**: Sending immediate deterministic commentary with the `ball` event keeps delivery latency well under 1 second, while Gemini enriches commentary asynchronously via `commentary_update` so LLM latency never stalls the live feed.
+- **Grounded Prompting vs. Open-Ended LLM Q&A**: `Ask the Match` injects only live database aggregates into the prompt and refuses unsupported questions, trading conversational breadth for zero hallucinated stats.
+- **Single-Instance `FakeRedis` Fallback vs. Multi-Instance Redis**: Automatically falling back to `FakeRedis` simplifies local development and free-tier single-container deploys (Render), while switching `REDIS_URL` to a managed Redis instance immediately enables multi-replica Pub/Sub fan-out and distributed simulator locking.
+- **What Breaks First at 100,000 Fans**: Single-process WebSocket fan-out and per-ball DB reads on reconnect storms. Mitigation (detailed in [`docs/scaling-strategy.md`](docs/scaling-strategy.md)): horizontal FastAPI replicas behind a Layer-7 WS load balancer, Redis Pub/Sub fan-out, read replicas / Redis-cached recent ball windows for `since` replay, and connection jitter on reconnect.
+
+---
+
+## 7. Security Architecture
 
 - **HTTP Security Headers (`SecurityHeadersMiddleware` in `app/main.py`)**: Sets `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy: camera=(), microphone=(self), geolocation=()`, `X-XSS-Protection: 0`, and `Strict-Transport-Security` in production. (Matching headers are also configured in `frontend/nginx.conf`.)
 - **Production Exposure Guards**: Disables `/docs` and `/redoc` when `ENVIRONMENT=production` and `DEBUG=false`, and logs a critical warning if the default `JWT_SECRET_KEY` is used in production.
@@ -94,7 +121,7 @@ flowchart LR
 
 ---
 
-## 6. Deployment Topology
+## 8. Deployment Topology
 
 - **Local / Self-Hosted (Docker Compose)**: Runs `postgres:16-alpine`, `redis:7-alpine`, `backend` (Alembic + Uvicorn on `:8000`), and `frontend` (Nginx on `:5173->80`).
 - **Cloud Split Deployment (Vercel + Render)**:

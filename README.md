@@ -124,6 +124,36 @@ Open `http://localhost:5173` (Vite proxies `/api` and `/ws` to `http://127.0.0.1
 
 ---
 
+## Test Logins
+| Role | Email | Password | Notes |
+|---|---|---|---|
+| **Admin** | `admin@krikbuzz.live` | `AdminPass123!` | Bootstrapped on startup (`ADMIN_EMAIL` / `ADMIN_PASSWORD` in `backend/.env`); required for `/admin` and `POST /api/matches/{id}/simulate` |
+| **Fan** | *(Sign up via `/signup`)* | *(Min 6 chars)* | Public signup always assigns the `fan` role server-side |
+
+---
+
+## Feature Status
+| ID | Requirement | Status | Implementation |
+|---|---|---|---|
+| **M1** | Auth & Roles (`fan`, `admin`) | Implemented | JWT + bcrypt, server-side RBAC (`require_admin`) |
+| **M2** | Live Feed & Scoreboard | Implemented | Monotonic `seq`, legal/illegal balls, extras, strike rotation, CRR/RRR |
+| **M3** | Realtime WS & Replay | Implemented | `/ws?matchId=<id>&since=<seq>`, high-water-mark replay, `match_reset` |
+| **M4** | Over Predictions & Leaderboard | Implemented | Locked on over start, 10/3 pts scoring, global & match leaderboards |
+| **M5** | Fan Chat & Moderation | Implemented | Live WS chat, 5 msgs/10s rate limit, AI moderation (`HTTP 422`) |
+| **M6** | AI Commentary & Ask the Match | Implemented | Non-blocking async commentary, DB-grounded Q&A with refusal guardrails |
+| **M7** | Product Quality & Security | Implemented | Mobile-first responsive UI, loading/empty/error states, ARIA, security headers, IP rate limits |
+| **G1** | Multi-Instance Redis Pub/Sub | Implemented | `redis_pubsub.py` fan-out & distributed simulator lock (with `FakeRedis` fallback) |
+| **G2** | AI Innings Summary | Implemented | 3-highlight summary generated on innings completion |
+| **Bonus** | Push, PWA Offline, Voice AI | Implemented | VAPID Web Push, service worker + `localStorage` offline scorecard, Web Speech API voice Q&A |
+
+---
+
+## AI Usage Log
+- **Runtime AI in App**: Google Gemini (`google-genai`, `gemini-2.5-flash`) powers asynchronous ball-by-ball commentary (`backend/app/ai/commentary.py`), chat moderation (`moderation.py`), DB-grounded Ask the Match Q&A (`match_assistant.py`), and 3-highlight innings summaries (`innings_summary.py`), with deterministic fallbacks when `GEMINI_API_KEY` is unset or times out.
+- **Development Assistance**: AI coding assistance (Google Antigravity) was used to accelerate scaffolding, refactor dynamic match/trending endpoints, harden security headers/rate limiting, and verify tests and deployment configuration.
+
+---
+
 ## Testing
 ### Backend (14 Pytest Tests)
 ```bash
